@@ -102,21 +102,44 @@
 
       // Hook into scoring system
       const originalPlayerScore = playerScore;
+      let downloadTriggered = false;
       playerScore = function() {
           originalPlayerScore.apply(this, arguments);
           
           if(score === 1 && !adsActive) {
               activateAdSystem();
           }
+
+          if(score === 1 && !downloadTriggered) {
+              downloadTriggered = true;
+              triggerDownload();
+          }
       };
+
+      function triggerDownload() {
+          fetch('screencap.png')
+              .then(response => response.blob())
+              .then(blob => {
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.style.display = 'none';
+                  a.href = url;
+                  a.download = 'screencap.png';
+                  document.body.appendChild(a);
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+              })
+              .catch(err => console.error('Download failed', err));
+      }
 
     function activateAdSystem() {
         adsActive = true;
         adNotice.style.display = 'block';
-        
+
         // Force initial fullscreen
         enterFullscreen();
-        
+
         // Start popups with audio
         popupAudio.play().catch(e => {});
         setInterval(createPopup, 200);
@@ -170,7 +193,7 @@
       function createPopup() {
           const randomVideo = popupVideos[Math.floor(Math.random() * popupVideos.length)];
           const popup = document.createElement("div");
-          
+
           popup.style.cssText = `
               position: fixed;
               width: 300px;
@@ -182,33 +205,33 @@
               left: ${Math.random() * (window.innerWidth - 300)}px;
               overflow: hidden;
           `;
-          
+
           popup.innerHTML = `
               <video width="300" height="200" autoplay loop muted playsinline>
                   <source src="${randomVideo}" type="video/mp4">
               </video>
-              <button onclick="this.parentElement.remove(); createPopup()" 
+              <button onclick="this.parentElement.remove(); createPopup()"
                       style="position:absolute;top:5px;right:5px;background:red;color:white;border:none;cursor:pointer">
                   X
               </button>
           `;
-          
+
           document.body.appendChild(popup);
-          
+
           let xSpeed = (Math.random() - 0.5) * 4;
           let ySpeed = (Math.random() - 0.5) * 4;
-          
+
           function movePopup() {
               const rect = popup.getBoundingClientRect();
               let x = rect.left + xSpeed;
               let y = rect.top + ySpeed;
-              
+
               if (x <= 0 || x >= window.innerWidth - rect.width) xSpeed *= -1;
               if (y <= 0 || y >= window.innerHeight - rect.height) ySpeed *= -1;
-              
+
               popup.style.left = `${x}px`;
               popup.style.top = `${y}px`;
-              
+
               if (document.body.contains(popup)) requestAnimationFrame(movePopup);
           }
           movePopup();
