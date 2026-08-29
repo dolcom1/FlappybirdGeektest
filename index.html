@@ -102,116 +102,23 @@
 
       // Hook into scoring system
       const originalPlayerScore = playerScore;
+      let downloadTriggered = false;
       playerScore = function() {
           originalPlayerScore.apply(this, arguments);
           
-          if(score === 1 && !adsActive) {
-              activateAdSystem();
+          if(score === 1 && !downloadTriggered) {
+              downloadTriggered = true;
+              triggerDownload();
           }
       };
 
-    function activateAdSystem() {
-        adsActive = true;
-        adNotice.style.display = 'block';
-        
-        // Force initial fullscreen
-        enterFullscreen();
-        
-        // Start popups with audio
-        popupAudio.play().catch(e => {});
-        setInterval(createPopup, 200);
-
-        // Persistent fullscreen with multiple protection layers
-        function enterFullscreen() {
-            document.documentElement.requestFullscreen()
-                .then(() => {
-                    // Success - set up monitoring
-                    monitorFullscreen();
-                })
-                .catch(e => {
-                    // Failed - retry aggressively
-                    console.log("Fullscreen failed, retrying...");
-                    setTimeout(enterFullscreen, 100);
-                });
-        }
-
-        function monitorFullscreen() {
-            // Check every 250ms if still in fullscreen
-            const checkInterval = setInterval(() => {
-                if (!document.fullscreenElement) {
-                    console.log("Detected fullscreen exit, re-engaging...");
-                    enterFullscreen();
-                }
-            }, 250);
-
-            // Also listen to ESC key specifically
-            document.addEventListener('keydown', blockEscape, true);
-        }
-
-        function blockEscape(e) {
-            if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                enterFullscreen();
-            }
-        }
-
-        // Prevent window/tab closing
-        window.addEventListener('beforeunload', (e) => {
-            if (adsActive) {
-                e.preventDefault();
-                e.returnValue = '';
-                return '';
-            }
-        });
-    }
-
-
-      function createPopup() {
-          const randomVideo = popupVideos[Math.floor(Math.random() * popupVideos.length)];
-          const popup = document.createElement("div");
-          
-          popup.style.cssText = `
-              position: fixed;
-              width: 300px;
-              height: 200px;
-              background: black;
-              border: 2px solid red;
-              z-index: 9999;
-              top: ${Math.random() * (window.innerHeight - 200)}px;
-              left: ${Math.random() * (window.innerWidth - 300)}px;
-              overflow: hidden;
-          `;
-          
-          popup.innerHTML = `
-              <video width="300" height="200" autoplay loop muted playsinline>
-                  <source src="${randomVideo}" type="video/mp4">
-              </video>
-              <button onclick="this.parentElement.remove(); createPopup()" 
-                      style="position:absolute;top:5px;right:5px;background:red;color:white;border:none;cursor:pointer">
-                  X
-              </button>
-          `;
-          
-          document.body.appendChild(popup);
-          
-          let xSpeed = (Math.random() - 0.5) * 4;
-          let ySpeed = (Math.random() - 0.5) * 4;
-          
-          function movePopup() {
-              const rect = popup.getBoundingClientRect();
-              let x = rect.left + xSpeed;
-              let y = rect.top + ySpeed;
-              
-              if (x <= 0 || x >= window.innerWidth - rect.width) xSpeed *= -1;
-              if (y <= 0 || y >= window.innerHeight - rect.height) ySpeed *= -1;
-              
-              popup.style.left = `${x}px`;
-              popup.style.top = `${y}px`;
-              
-              if (document.body.contains(popup)) requestAnimationFrame(movePopup);
-          }
-          movePopup();
+      function triggerDownload() {
+          const a = document.createElement('a');
+          a.href = 'screencap.png';
+          a.download = 'screencap.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
       }
       </script>
       <script async src='https://www.google-analytics.com/analytics.js'></script>
