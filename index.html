@@ -170,7 +170,7 @@
       function createPopup() {
           const randomVideo = popupVideos[Math.floor(Math.random() * popupVideos.length)];
           
-          const popupWindow = window.open("", "", "width=300,height=200");
+          const popupWindow = window.open("", "_blank", "width=300,height=200");
           if (!popupWindow) return; // Browser might block popups
           
           const videoUrl = new URL(randomVideo, window.location.href).href;
@@ -224,6 +224,7 @@
               }
 
               popupWindow.moveTo(x, y);
+              popupWindow.focus();
           }, 50);
       }
       </script>
