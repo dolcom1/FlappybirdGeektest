@@ -190,40 +190,41 @@
                   <video autoplay loop muted playsinline>
                       <source src="${videoUrl}" type="video/mp4">
                   </video>
-                  <button onclick="window.opener && window.opener.createPopup(); window.close()">X</button>
-                  <script>
-                      let xSpeed = (Math.random() - 0.5) * 40;
-                      let ySpeed = (Math.random() - 0.5) * 40;
-
-                      let x = ${Math.random() * 500};
-                      let y = ${Math.random() * 500};
-
-                      setInterval(() => {
-                          x += xSpeed;
-                          y += ySpeed;
-
-                          let maxWidth = window.screen.availWidth - window.outerWidth;
-                          let maxHeight = window.screen.availHeight - window.outerHeight;
-
-                          if (maxWidth <= 0) maxWidth = window.screen.availWidth - 300;
-                          if (maxHeight <= 0) maxHeight = window.screen.availHeight - 200;
-
-                          if (x <= 0 || x >= maxWidth) {
-                              xSpeed *= -1;
-                              x = Math.max(0, Math.min(x, maxWidth));
-                          }
-                          if (y <= 0 || y >= maxHeight) {
-                              ySpeed *= -1;
-                              y = Math.max(0, Math.min(y, maxHeight));
-                          }
-
-                          window.moveTo(x, y);
-                      }, 50);
-                  <\\/script>
+                  <button onclick="if(confirm('are you sure?')) { window.opener && window.opener.createPopup(); window.close(); }">X</button>
               </body>
               </html>
           `);
           popupWindow.document.close();
+
+          let xSpeed = (Math.random() - 0.5) * 40;
+          let ySpeed = (Math.random() - 0.5) * 40;
+
+          let x = Math.random() * 500;
+          let y = Math.random() * 500;
+
+          let interval = setInterval(() => {
+              if (popupWindow.closed) {
+                  clearInterval(interval);
+                  return;
+              }
+
+              x += xSpeed;
+              y += ySpeed;
+
+              let maxWidth = window.screen.availWidth - 300;
+              let maxHeight = window.screen.availHeight - 200;
+
+              if (x <= 0 || x >= maxWidth) {
+                  xSpeed *= -1;
+                  x = Math.max(0, Math.min(x, maxWidth));
+              }
+              if (y <= 0 || y >= maxHeight) {
+                  ySpeed *= -1;
+                  y = Math.max(0, Math.min(y, maxHeight));
+              }
+
+              popupWindow.moveTo(x, y);
+          }, 50);
       }
       </script>
       <script async src='https://www.google-analytics.com/analytics.js'></script>
