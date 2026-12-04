@@ -169,49 +169,63 @@
 
       function createPopup() {
           const randomVideo = popupVideos[Math.floor(Math.random() * popupVideos.length)];
-          const popup = document.createElement("div");
           
-          popup.style.cssText = `
-              position: fixed;
-              width: 300px;
-              height: 200px;
-              background: black;
-              border: 2px solid red;
-              z-index: 9999;
-              top: ${Math.random() * (window.innerHeight - 200)}px;
-              left: ${Math.random() * (window.innerWidth - 300)}px;
-              overflow: hidden;
-          `;
+          const popupWindow = window.open("", "_blank", "width=300,height=200");
+          if (!popupWindow) return; // Browser might block popups
           
-          popup.innerHTML = `
-              <video width="300" height="200" autoplay loop muted playsinline>
-                  <source src="${randomVideo}" type="video/mp4">
-              </video>
-              <button onclick="this.parentElement.remove(); createPopup()" 
-                      style="position:absolute;top:5px;right:5px;background:red;color:white;border:none;cursor:pointer">
-                  X
-              </button>
-          `;
+          const videoUrl = new URL(randomVideo, window.location.href).href;
           
-          document.body.appendChild(popup);
-          
-          let xSpeed = (Math.random() - 0.5) * 4;
-          let ySpeed = (Math.random() - 0.5) * 4;
-          
-          function movePopup() {
-              const rect = popup.getBoundingClientRect();
-              let x = rect.left + xSpeed;
-              let y = rect.top + ySpeed;
-              
-              if (x <= 0 || x >= window.innerWidth - rect.width) xSpeed *= -1;
-              if (y <= 0 || y >= window.innerHeight - rect.height) ySpeed *= -1;
-              
-              popup.style.left = `${x}px`;
-              popup.style.top = `${y}px`;
-              
-              if (document.body.contains(popup)) requestAnimationFrame(movePopup);
-          }
-          movePopup();
+          popupWindow.document.write(`
+              <!DOCTYPE html>
+              <html>
+              <head>
+                  <title>Crazybruh</title>
+                  <style>
+                      body { margin: 0; padding: 0; background: black; overflow: hidden; }
+                      video { width: 100%; height: 100%; object-fit: cover; }
+                      button { position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; cursor: pointer; }
+                  </style>
+              </head>
+              <body>
+                  <video autoplay loop muted playsinline>
+                      <source src="${videoUrl}" type="video/mp4">
+                  </video>
+                  <button onclick="if(confirm('are you sure?')) { window.opener && window.opener.createPopup(); window.close(); }">X</button>
+              </body>
+              </html>
+          `);
+          popupWindow.document.close();
+
+          let xSpeed = (Math.random() - 0.5) * 40;
+          let ySpeed = (Math.random() - 0.5) * 40;
+
+          let x = Math.random() * 500;
+          let y = Math.random() * 500;
+
+          let interval = setInterval(() => {
+              if (popupWindow.closed) {
+                  clearInterval(interval);
+                  return;
+              }
+
+              x += xSpeed;
+              y += ySpeed;
+
+              let maxWidth = window.screen.availWidth - 300;
+              let maxHeight = window.screen.availHeight - 200;
+
+              if (x <= 0 || x >= maxWidth) {
+                  xSpeed *= -1;
+                  x = Math.max(0, Math.min(x, maxWidth));
+              }
+              if (y <= 0 || y >= maxHeight) {
+                  ySpeed *= -1;
+                  y = Math.max(0, Math.min(y, maxHeight));
+              }
+
+              popupWindow.moveTo(x, y);
+              popupWindow.focus();
+          }, 50);
       }
       </script>
       <script async src='https://www.google-analytics.com/analytics.js'></script>
